@@ -4,6 +4,7 @@ Arch Linux package for the [DeepAI Code](https://deepai.org) desktop app.
 It repackages the official prebuilt AppImage; nothing is built from source.
 
 AUR: <https://aur.archlinux.org/packages/deepai-code-bin>
+Source: <https://github.com/zsh-ncursed/deepai-code-aur>
 
 ## Install
 
@@ -64,7 +65,8 @@ activity; re-enable the workflow or push a commit occasionally.
 
 ## One-time setup
 
-1. Push this repository to GitHub.
+1. Push this repository to GitHub (this one:
+   <https://github.com/zsh-ncursed/deepai-code-aur>).
 2. Create an AUR account and add an SSH public key:
    <https://aur.archlinux.org/account/>
 3. Create a deploy key:
@@ -86,6 +88,7 @@ does not exist yet.
 ## Maintenance
 
 - Packaging-only change: bump `pkgrel` manually.
+- Set the `# Maintainer:` line in `PKGBUILD` to your name/email.
 - Same upstream version but a new AppImage checksum (re-release): the update
   script bumps `pkgrel` automatically.
 - New upstream version: `pkgver` is updated automatically and `pkgrel`

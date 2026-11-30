@@ -1,4 +1,4 @@
-# Maintainer: osha <osha@localhost>
+# Maintainer: osha
 pkgname=deepai-code-bin
 pkgver=0.3.54
 pkgrel=1
