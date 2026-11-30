@@ -68,8 +68,14 @@ jobs:
           git commit -m "upgpkg: deepai-code-bin ${version}-${rel} [skip ci]"
           git push
 
+      # Runs on every schedule, not only on version bumps: if a previous AUR
+      # push failed, this retries it from the already-committed state.
       - name: Publish to AUR
-        if: steps.update.outputs.changed == 'true'
         env:
           AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
-        run: ./scripts/publish-aur.sh
+        run: |
+          if [ -z "$AUR_SSH_PRIVATE_KEY" ]; then
+            echo 'AUR_SSH_PRIVATE_KEY is not configured; skipping AUR publish'
+            exit 0
+          fi
+          ./scripts/publish-aur.sh

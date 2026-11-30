@@ -5,9 +5,9 @@ image="${ARCH_IMAGE:-archlinux:latest}"
 
 # Build inside the container in /tmp so the bind-mounted workspace keeps its
 # ownership (CI commits to it after the build).
-docker run --rm -v "$PWD:/src" -w /src "$image" bash -lc '
+docker run --rm --network host -v "$PWD:/src" -w /src "$image" bash -lc '
   set -euo pipefail
-  pacman -Syu --noconfirm --needed base-devel
+  pacman -Sy --noconfirm --needed --disable-download-timeout base-devel
   useradd -m builder
   rm -rf /tmp/build && mkdir -p /tmp/build
   cp -a /src/PKGBUILD /tmp/build/
