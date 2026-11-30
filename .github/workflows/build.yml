@@ -28,10 +28,12 @@ jobs:
         run: |
           set -euo pipefail
           ls -lh ./*.pkg.tar.zst
-          bsdtar -tf ./*.pkg.tar.zst | grep -qx 'opt/deepai-code/deepai-code'
-          bsdtar -tf ./*.pkg.tar.zst | grep -qx 'usr/share/applications/deepai-code.desktop'
+          # bsdtar/namcap come from the Arch container; Ubuntu runners do not ship bsdtar
           docker run --rm --network host -v "$PWD:/src" archlinux:latest bash -lc '
+            set -euo pipefail
             pacman -Sy --noconfirm --needed --disable-download-timeout namcap >/dev/null
+            bsdtar -tf /src/*.pkg.tar.zst | grep -qx "opt/deepai-code/deepai-code"
+            bsdtar -tf /src/*.pkg.tar.zst | grep -qx "usr/share/applications/deepai-code.desktop"
             namcap /src/PKGBUILD || true
             namcap /src/*.pkg.tar.zst || true
           '
