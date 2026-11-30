@@ -1,0 +1,43 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache upstream AppImage
+        uses: actions/cache@v4
+        with:
+          path: "DeepAI-Code-*.AppImage"
+          key: appimage-${{ hashFiles('PKGBUILD') }}
+
+      - name: Build package
+        run: ./scripts/build-in-container.sh
+
+      - name: Verify package
+        run: |
+          set -euo pipefail
+          ls -lh ./*.pkg.tar.zst
+          bsdtar -tf ./*.pkg.tar.zst | grep -qx 'opt/deepai-code/deepai-code'
+          bsdtar -tf ./*.pkg.tar.zst | grep -qx 'usr/share/applications/deepai-code.desktop'
+          docker run --rm -v "$PWD:/src" archlinux:latest bash -lc '
+            pacman -Syu --noconfirm --needed namcap >/dev/null
+            namcap /src/PKGBUILD || true
+            namcap /src/*.pkg.tar.zst || true
+          '
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deepai-code-bin-${{ github.run_id }}
+          path: "*.pkg.tar.zst"
+          retention-days: 7
